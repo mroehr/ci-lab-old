@@ -1,0 +1,9 @@
+# Compiled programs, object files and reports
+build/
+dist/
+
+# Files created by macOS Finder
+.DS_Store
+
+# Settings of the editor Visual Studio Code
+.vscode/

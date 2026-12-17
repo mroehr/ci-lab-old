@@ -1,0 +1,4 @@
+# Uniform line endings in the repository, independent of the operating system
+* text=auto
+# The pipeline scripts run on Linux and need its line endings
+*.sh text eol=lf

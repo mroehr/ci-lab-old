@@ -1,0 +1,186 @@
+# Pipeline for GitHub Actions. It starts on every push, on every branch.
+#
+# The jobs form three groups (see chapter 13):
+#   Fast feedback        Formatting, Static Analysis, Build, Unit Tests
+#   Quality              Test Coverage, Runtime Checks, Platform, System Test
+#   Release preparation  Package, Release
+# "needs" defines which jobs must have succeeded before a job starts.
+# If a job fails, the jobs that build on it do not start.
+#
+# The jobs call the same commands that can also be run on your own computer
+# (make, make test).
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------- #
+  # Fast feedback                                                     #
+  # ---------------------------------------------------------------- #
+
+  format:
+    name: Formatting
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check formatting
+        run: make check-format
+
+  static-analysis:
+    name: Static Analysis
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look for code smells
+        run: make tidy
+
+  build:
+    name: Build
+    needs: [format, static-analysis]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build program
+        run: make DEBUG=0 WARNINGS_AS_ERRORS=1
+      - name: Provide program for the following jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: program
+          path: build/mainRelease
+          if-no-files-found: error
+
+  unit-tests:
+    name: Unit Tests
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and run tests
+        run: make test
+      - name: Write result to the summary
+        if: success() || failure()
+        run: bash tools/test-summary.sh
+
+  # ---------------------------------------------------------------- #
+  # Quality                                                           #
+  # ---------------------------------------------------------------- #
+
+  coverage:
+    name: Test Coverage
+    needs: unit-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install gcovr
+        run: pipx install gcovr==8.9
+      - name: Run tests with coverage measurement
+        run: make test COVERAGE=1
+      - name: Evaluate coverage and check minimum
+        run: bash tools/coverage-report.sh
+      - name: Provide report
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: build/coverage
+
+  sanitizers:
+    name: Runtime Checks
+    needs: unit-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run tests with runtime checks
+        run: make test SANITIZE=1
+
+  platforms:
+    name: Platform ${{ matrix.name }}
+    needs: unit-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-2025
+            cxx: g++
+          - name: macOS
+            os: macos-15
+            cxx: g++
+          - name: Linux with Clang
+            os: ubuntu-24.04
+            cxx: clang++
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and run tests
+        run: make test CXX=${{ matrix.cxx }}
+      - name: Build program
+        run: make CXX=${{ matrix.cxx }}
+
+  system-test:
+    name: System Test
+    needs: unit-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch program from the Build job
+        uses: actions/download-artifact@v8
+        with:
+          name: program
+          path: build
+      - name: Run program against the test server
+        run: |
+          chmod +x build/mainRelease
+          bash tools/system-test.sh build/mainRelease
+
+  # ---------------------------------------------------------------- #
+  # Release preparation                                               #
+  # ---------------------------------------------------------------- #
+
+  package:
+    name: Package
+    needs: [coverage, sanitizers, platforms, system-test]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch program from the Build job
+        uses: actions/download-artifact@v8
+        with:
+          name: program
+          path: build
+      - name: Create package with version
+        run: bash tools/package.sh build/mainRelease
+      - name: Provide package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # Runs only when a version tag has been pushed (e.g. v1.0.0):
+  # the verified package then appears on the "Releases" page of the repository.
+  release:
+    name: Release
+    needs: package
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch package
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" *.tar.gz
+          --repo "$GITHUB_REPOSITORY"
+          --title "Ice warning $GITHUB_REF_NAME"
+          --notes "Created automatically from the verified commit $GITHUB_SHA."

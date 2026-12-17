@@ -1,0 +1,17 @@
+# Rules for the static analysis with clang-tidy.
+# Only three readability checks are active (chapter 12):
+#   readability-identifier-length   names with fewer than three characters
+#   readability-magic-numbers       numeric values without a name
+#   readability-else-after-return   else after return, a sign of nesting
+Checks: >
+  -*,
+  readability-identifier-length,
+  readability-magic-numbers,
+  readability-else-after-return
+HeaderFilterRegex: '.*'
+# Suppresses the summary lines about warnings that only concern the
+# third-party libraries
+ExtraArgs: ['-fno-caret-diagnostics']
+# Empty: warnings are only reported. With '*' the analysis fails on every
+# warning.
+WarningsAsErrors: ''

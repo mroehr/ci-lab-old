@@ -1,0 +1,11 @@
+# Style guide of the project: formatting, checked and applied with
+# clang-format. It is based on the LLVM style with a few deviations.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 80
+PointerAlignment: Left
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: true
+SortIncludes: Never
+AccessModifierOffset: -4
