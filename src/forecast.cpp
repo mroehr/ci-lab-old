@@ -1,7 +1,8 @@
 #include "forecast.hpp"
 #include <algorithm>
 
-IceForecast chk(std::vector<double>& t) {
+IceForecast chk(std::vector<double>& t)
+{
     std::sort(t.begin(), t.end());
     double m = t[0];
     if (m <= 3.0) {
