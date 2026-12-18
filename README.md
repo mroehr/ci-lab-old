@@ -4,7 +4,7 @@ This project continues the ice warning of the navigation system from lab 6. New 
 forecast for the next four hours: from the hourly temperatures at the destination, the
 program determines a level (`Clear`, `Risk`, `Ice` or `NoData`).
 
-Edited by:
+Edited by: Martin Röhricht
 
 ## Build, test, run
 
