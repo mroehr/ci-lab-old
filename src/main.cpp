@@ -19,7 +19,8 @@ std::string serviceUrl() {
     return url;
 }
 
-int main() {
+int main()
+{
     OpenMeteoClient client(Latitude{DESTINATION_LATITUDE},
                            Longitude{DESTINATION_LONGITUDE}, serviceUrl());
 
