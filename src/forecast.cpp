@@ -4,9 +4,11 @@
 const double ICE_LIMIT_CELCIUS = 0.0;
 const double RISK_LIMIT_CELSIUS = 3.0;
 
-IceForecast forecastFor(std::vector<double>& hourlyCelsius) {
-    std::sort(hourlyCelsius.begin(), hourlyCelsius.end());
-    double coldestCelsius = hourlyCelsius[0];
+IceForecast forecastFor(const std::vector<double>& hourlyCelsius) {
+    std::optional<double> coldest = coldestValue(hourlyCelsius);
+    if (!coldest.has_value())
+        return IceForecast::NoData;
+    double coldestCelsius = coldest.value();
     if (coldestCelsius <= ICE_LIMIT_CELCIUS)
         return IceForecast::Ice;
     if (coldestCelsius <= RISK_LIMIT_CELSIUS)
