@@ -1,11 +1,11 @@
 #include "forecast.hpp"
 #include <algorithm>
 
-IceForecast chk(std::vector<double>& t) {
-    std::sort(t.begin(), t.end());
-    double m = t[0];
-    if (m <= 3.0) {
-        if (m <= 0.0) {
+IceForecast forecastFor(std::vector<double>& hourlyCelsius) {
+    std::sort(hourlyCelsius.begin(), hourlyCelsius.end());
+    double coldestCelsius = hourlyCelsius[0];
+    if (coldestCelsius <= 3.0) {
+        if (coldestCelsius <= 0.0) {
             return IceForecast::Ice;
         } else {
             return IceForecast::Risk;

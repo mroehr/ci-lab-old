@@ -9,27 +9,27 @@ CATCH_REGISTER_ENUM(IceForecast, IceForecast::Clear, IceForecast::Risk,
 
 TEST_CASE("Lowest temperature 3.5 degrees: Clear") {
     std::vector<double> hourly{5.5, 3.5, 4.0, 6.0};
-    CHECK(chk(hourly) == IceForecast::Clear);
+    CHECK(forecastFor(hourly) == IceForecast::Clear);
 }
 
 TEST_CASE("Lowest temperature 3.0 degrees: Risk") {
     std::vector<double> hourly{5.5, 3.0, 4.0, 6.0};
-    CHECK(chk(hourly) == IceForecast::Risk);
+    CHECK(forecastFor(hourly) == IceForecast::Risk);
 }
 
 TEST_CASE("Lowest temperature 0.5 degrees: Risk") {
     std::vector<double> hourly{2.5, 1.0, 0.5, 2.0};
-    CHECK(chk(hourly) == IceForecast::Risk);
+    CHECK(forecastFor(hourly) == IceForecast::Risk);
 }
 
 TEST_CASE("Lowest temperature 0.0 degrees: Ice") {
     std::vector<double> hourly{2.5, 1.0, 0.0, 2.0};
-    CHECK(chk(hourly) == IceForecast::Ice);
+    CHECK(forecastFor(hourly) == IceForecast::Ice);
 }
 
 TEST_CASE("Lowest temperature -4.5 degrees: Ice") {
     std::vector<double> hourly{-1.0, -4.5, -2.0, 0.5};
-    CHECK(chk(hourly) == IceForecast::Ice);
+    CHECK(forecastFor(hourly) == IceForecast::Ice);
 }
 
 // As-is tests: record today's behavior, including where it deviates from
@@ -37,17 +37,17 @@ TEST_CASE("Lowest temperature -4.5 degrees: Ice") {
 
 TEST_CASE("As-is: hour without a value leads to Ice", "[as-is]") {
     std::vector<double> hourly{6.5, NO_VALUE, 5.0, 7.0};
-    CHECK(chk(hourly) == IceForecast::Ice);
+    CHECK(forecastFor(hourly) == IceForecast::Ice);
 }
 
 TEST_CASE("As-is: without any values the level is Ice", "[as-is]") {
     std::vector<double> hourly{NO_VALUE, NO_VALUE, NO_VALUE, NO_VALUE};
-    CHECK(chk(hourly) == IceForecast::Ice);
+    CHECK(forecastFor(hourly) == IceForecast::Ice);
 }
 
 TEST_CASE("As-is: list is sorted after the call", "[as-is]") {
     std::vector<double> hourly{6.5, NO_VALUE, 5.0, 7.0};
-    chk(hourly);
+    forecastFor(hourly);
     CHECK(hourly == std::vector<double>{NO_VALUE, 5.0, 6.5, 7.0});
 }
 

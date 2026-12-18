@@ -10,7 +10,7 @@ const int FORECAST_HOURS = 4;
 
 enum class IceForecast { Clear, Risk, Ice, NoData };
 
-IceForecast chk(std::vector<double>& t);
+IceForecast forecastFor(std::vector<double>& t);
 
 // Lowest temperature in the list in °C. Hours without a forecast value are
 // skipped. No value if there is no forecast value for any hour.

@@ -28,6 +28,6 @@ int main() {
 
     std::vector<double> hourly = client.hourlyCelsius();
     std::cout << "Received: " << formatHourly(hourly) << "\n";
-    std::cout << "Forecast: " << toText(chk(hourly)) << "\n";
+    std::cout << "Forecast: " << toText(forecastFor(hourly)) << "\n";
     std::cout << "Display:  " << formatHourly(hourly) << "\n";
 }
