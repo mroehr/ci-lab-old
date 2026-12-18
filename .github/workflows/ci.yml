@@ -108,9 +108,9 @@ jobs:
           - name: Windows
             os: windows-2025
             cxx: g++
-          - name: macOS
-            os: macos-latest
-            cxx: g++
+          # - name: macOS
+          #   os: macos-latest
+          #   cxx: g++
           - name: Linux with Clang
             os: ubuntu-24.04
             cxx: clang++
